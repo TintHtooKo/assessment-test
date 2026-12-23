@@ -33,12 +33,18 @@ export default function AdminLayout({children}:AdminLayoutProps) {
     const user = useAuthStore(state=>state.user)
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
-    const handleLogout = async() => {
-        const res = await api.post('logout')
-        if(res.status === 200){
-            logout()
-            navigate('admin-login')
-            toast.success('Logout successfully')
+    const handleLogout = async () => {
+        try {
+            const res = await api.post("logout");
+            if (res.status === 200) {
+                toast.success("Logout successfully");
+            }
+        } catch {
+            toast.error("Logout failed, clearing session");
+        } finally {
+            logout();
+            setSidebarOpen(false);
+            navigate("/admin-login", { replace: true });
         }
     };
 
@@ -59,54 +65,52 @@ export default function AdminLayout({children}:AdminLayoutProps) {
             )}
 
             <aside
-                className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#0E131B] border-r border-[#232A38] flex flex-col justify-between transition-transform duration-200 ${
+                className={`fixed lg:sticky top-0 left-0 z-50 h-dvh w-64 bg-[#0E131B] border-r border-[#232A38] flex flex-col overflow-hidden transition-transform duration-200 ${
                     sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
                 }`}
             >
-                <div>
-                    <div className="h-16 px-5 border-b border-[#232A38] flex items-center justify-between">
-                        <Link to="/admin" className="flex items-center gap-2.5">
-                            <img src={Logo} alt="Logo" className="w-20" />
-                            <span className="text-[9px] font-bold tracking-[0.16em] uppercase px-1.5 py-0.5 rounded bg-[#D92B4B]/15 text-[#D92B4B] border border-[#D92B4B]/30">
-                                {user?.name}
-                            </span>
-                        </Link>
-                        <button
-                            type="button"
-                            onClick={() => setSidebarOpen(false)}
-                            aria-label="Close sidebar"
-                            className="lg:hidden text-[#8B95A5] hover:text-white cursor-pointer"
-                        >
-                            <FaTimes className="w-4 h-4" />
-                        </button>
-                    </div>
-
-                    <nav className="p-3 space-y-1">
-                        <p className="px-3.5 pt-2 pb-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase text-[#64748B]">
-                            Management
-                        </p>
-                        {adminNavItems.map((item) => {
-                            const Icon = item.icon;
-                            return (
-                                <NavLink
-                                    key={item.to}
-                                    to={item.to}
-                                    end={item.end}
-                                    onClick={() => setSidebarOpen(false)}
-                                    className={getNavClass}
-                                >
-                                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                                    <span>{item.label}</span>
-                                </NavLink>
-                            );
-                        })}
-                    </nav>
+                <div className="h-16 px-5 border-b border-[#232A38] flex items-center justify-between shrink-0">
+                    <Link to="/admin" className="flex items-center gap-2.5">
+                        <img src={Logo} alt="Logo" className="w-20" />
+                        <span className="text-[9px] font-bold tracking-[0.16em] uppercase px-1.5 py-0.5 rounded bg-[#D92B4B]/15 text-[#D92B4B] border border-[#D92B4B]/30">
+                            {user?.name}
+                        </span>
+                    </Link>
+                    <button
+                        type="button"
+                        onClick={() => setSidebarOpen(false)}
+                        aria-label="Close sidebar"
+                        className="lg:hidden text-[#8B95A5] hover:text-white cursor-pointer"
+                    >
+                        <FaTimes className="w-4 h-4" />
+                    </button>
                 </div>
 
-                <div className="p-3 border-t border-[#232A38] space-y-2">
+                <nav className="flex-1 min-h-0 overflow-y-auto p-3 space-y-1">
+                    <p className="px-3.5 pt-2 pb-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase text-[#64748B]">
+                        Management
+                    </p>
+                    {adminNavItems.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                            <NavLink
+                                key={item.to}
+                                to={item.to}
+                                end={item.end}
+                                onClick={() => setSidebarOpen(false)}
+                                className={getNavClass}
+                            >
+                                <Icon className="w-3.5 h-3.5 shrink-0" />
+                                <span>{item.label}</span>
+                            </NavLink>
+                        );
+                    })}
+                </nav>
+
+                <div className="p-3 border-t border-[#232A38] space-y-2 shrink-0 bg-[#0E131B]">
                     <div className="flex items-center gap-2.5 px-3 py-2 rounded-md bg-[#121722] border border-[#232A38]">
                         <div className="w-8 h-8 rounded-full bg-[#22D3EE]/15 border border-[#22D3EE]/40 flex items-center justify-center text-[#22D3EE] text-xs font-bold shrink-0">
-                            A
+                            {user?.name?.[0]?.toUpperCase() ?? "A"}
                         </div>
                         <div className="min-w-0">
                             <p className="text-xs font-semibold text-[#F3F4F6] truncate">
